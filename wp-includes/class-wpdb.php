@@ -2680,6 +2680,10 @@ class wpdb {
 			return false;
 		}
 
+		if ( ! preg_match( '/^[a-zA-Z0-9_]+$/', (string) $table ) ) {
+			return false;
+		}
+
 		$data = $this->process_fields( $table, $data, $format );
 		if ( false === $data ) {
 			return false;
@@ -2693,6 +2697,10 @@ class wpdb {
 		$conditions = array();
 		$values     = array();
 		foreach ( $data as $field => $value ) {
+			if ( ! preg_match( '/^[a-zA-Z0-9_]+$/', (string) $field ) ) {
+				return false;
+			}
+
 			if ( is_null( $value['value'] ) ) {
 				$fields[] = "`$field` = NULL";
 				continue;
@@ -2702,6 +2710,10 @@ class wpdb {
 			$values[] = $value['value'];
 		}
 		foreach ( $where as $field => $value ) {
+			if ( ! preg_match( '/^[a-zA-Z0-9_]+$/', (string) $field ) ) {
+				return false;
+			}
+
 			if ( is_null( $value['value'] ) ) {
 				$conditions[] = "`$field` IS NULL";
 				continue;
@@ -2765,6 +2777,10 @@ class wpdb {
 			return false;
 		}
 
+		if ( ! preg_match( '/^[a-zA-Z0-9_]+$/', (string) $table ) ) {
+			return false;
+		}
+
 		$where = $this->process_fields( $table, $where, $where_format );
 		if ( false === $where ) {
 			return false;
@@ -2773,6 +2789,10 @@ class wpdb {
 		$conditions = array();
 		$values     = array();
 		foreach ( $where as $field => $value ) {
+			if ( ! preg_match( '/^[a-zA-Z0-9_]+$/', (string) $field ) ) {
+				return false;
+			}
+
 			if ( is_null( $value['value'] ) ) {
 				$conditions[] = "`$field` IS NULL";
 				continue;

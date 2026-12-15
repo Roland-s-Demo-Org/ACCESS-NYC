@@ -656,13 +656,11 @@ class WPML_Package_Helper {
 		global $wpdb;
 
 		if ( ! empty( $langs ) ) {
-			foreach ( $langs as &$lang ) {
-				$lang = "'" . $lang . "'";
-			}
-			$langs = implode( ',', $langs );
+			$langs = array_values( $langs );
+			$lang_placeholders = implode( ',', array_fill( 0, count( $langs ), '%s' ) );
 
-			$string_packages_query = "SELECT DISTINCT string_package_id FROM {$wpdb->prefix}icl_strings WHERE context='%s' AND language IN ($langs)";
-			$string_packages_query = $wpdb->prepare( $string_packages_query, $domain );
+			$string_packages_query = "SELECT DISTINCT string_package_id FROM {$wpdb->prefix}icl_strings WHERE context='%s' AND language IN ($lang_placeholders)";
+			$string_packages_query = $wpdb->prepare( $string_packages_query, array_merge( array( $domain ), $langs ) );
 			$package_ids           = $wpdb->get_col( $string_packages_query );
 
 			$this->set_packages_language( $package_ids, $to_lang );
