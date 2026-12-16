@@ -187,11 +187,19 @@ class WPML_Post_Comments extends WPML_WPDB_User {
 		if ( is_numeric( $comment_ids ) ) {
 			$comment_ids = array( $comment_ids );
 		}
-		if ( is_array( $comment_ids ) ) {
-			$comment_ids = implode( ',', $comment_ids );
+		if ( ! is_array( $comment_ids ) ) {
+			$comment_ids = explode( ',', (string) $comment_ids );
 		}
+		$safe_comment_ids = array();
+		foreach ( $comment_ids as $comment_id ) {
+			$safe_comment_ids[] = (int) $comment_id;
+		}
+		if ( array() === $safe_comment_ids ) {
+			return array();
+		}
+		$placeholders = implode( ', ', array_fill( 0, count( $safe_comment_ids ), '%d' ) );
 
-		return $this->wpdb->get_col( "SELECT DISTINCT comment_post_ID FROM {$this->wpdb->comments} WHERE comment_ID IN( {$comment_ids} )" );
+		return $this->wpdb->get_col( $this->wpdb->prepare( "SELECT DISTINCT comment_post_ID FROM {$this->wpdb->comments} WHERE comment_ID IN( {$placeholders} )", $safe_comment_ids ) );
 	}
 }
 
