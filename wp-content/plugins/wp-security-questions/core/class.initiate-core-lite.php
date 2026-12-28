@@ -21,7 +21,6 @@ if ( ! class_exists( 'FlipperCode_Initialise_Core_Lite' ) ) {
 
 				if(is_admin()) {	
 					add_action('admin_head',array( $this, 'hook_in_admin_header' ));
-					add_action( 'wp_ajax_submit_user_suggestion',array( $this, 'submit_user_suggestion' ) );
 				}
 							
 			}
@@ -37,48 +36,6 @@ if ( ! class_exists( 'FlipperCode_Initialise_Core_Lite' ) ) {
 				</style>
 				<script>var fcajaxurl = "<?php echo admin_url('admin-ajax.php'); ?>";</script>
 		<?php }
-		
-		function submit_user_suggestion() {
-
-				$current_user = wp_get_current_user();
-				if (isset( $_POST['action'] )
-				&& $_POST['action'] == 'submit_user_suggestion'
-				&& isset( $_POST['uss'] )
-				&& wp_verify_nonce($_POST['uss'],'user-suggestion-submitted')
-				)
-				{
-					$data = $_POST;
-					$current_user = wp_get_current_user();
-					$sitename = get_bloginfo('name');
-					$username = $current_user->user_nicename;
-					$siteURL = get_bloginfo('url');
-					$siteadminemail = get_bloginfo('admin_email');
-					$suggestion = sanitize_text_field($data['suggestion']);
-					$suggestionfor = sanitize_text_field($data['suggestionfor']);
-					$url = 'http://plugins.flippercode.com/wunpupdates/';
-					$bodyargs = array( 'wunpu_action' => 'submit-suggestion',
-									   'username' =>   $username,
-									   'sitename' =>   $sitename,
-									   'siteurl' =>    urlencode($siteURL),
-									   'useremail' =>  $siteadminemail,
-									   'suggestion' => $suggestion,
-									   'suggestion_for' => $suggestionfor);
-					$args = array('method' => 'POST', 'timeout' => 45, 'body' => $bodyargs );
-					$response = wp_remote_post($url,$args);
-					if ( is_wp_error( $response ) ) {
-					$result = array('status' => '0','error' => $response->get_error_message()) ;
-					} else {
-					$result = array('status' => '1','submission_saved' => $response['body']);
-					echo $response['body'];
-
-					}
-				 }else {
-					echo 'failed';
-				}
-
-				exit;
-
-			}
 		
 		 	
 		public function _load_core_files() {
